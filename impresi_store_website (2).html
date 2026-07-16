@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>impresi.store - Landing Page, Website, & E-Commerce Premium</title>
+    
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Alpine.js for interactive state -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        lightGray: '#F5F5F5',
+                        darkCharcoal: '#2C3E50',
+                        coralRed: '#E74C3C',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        [x-cloak] { display: none !important; }
+        
+        /* Interactive styling for editable fields when Live Editor is active */
+        .edit-active .editable:hover {
+            outline: 2px dashed #E74C3C;
+            outline-offset: 4px;
+            cursor: pointer;
+            position: relative;
+            background-color: rgba(231, 76, 60, 0.05);
+            border-radius: 4px;
+        }
+        
+        .edit-active .editable:hover::after {
+            content: "📝 Klik untuk edit teks";
+            position: absolute;
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #E74C3C;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            z-index: 50;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Smooth scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5F5F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C3E50;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E74C3C;
+        }
+    </style>
+</head>
+<body 
+    class="bg-lightGray text-darkCharcoal font-sans antialiased min-h-screen" 
+    :class="{ 'edit-active': liveEditorEnabled }"
+    x-data="{ 
+        // Mode Controls
+        liveEditorEnabled: true,
+        showSidebar: false,
+        activeTab: 'landing', // Tab Paket Aktif: landing, webapp, comprof, store, catalog
+
+        // State Form Order & Notifikasi
+        selectedPackage: '', 
+        selectedProductType: '',
+        
+        // --- DATA BARU UNTUK KALKULATOR & FORM ---
+        selectedAddOns: [],
+        formData: {
+            name: '',
+            businessName: '',
+            whatsapp: '',
+            notes: '',
+            slogan: '',
+            profileDesc: '',
+            address: '',
+            toneColor: '',
+            instagram: '',
+            tiktok: '',
+            facebook: '',
+            driveLink: ''
+        },
+        
+        // Harga Dasar (bisa diadjust)
+        basePrices: {
+            'Landing Page': 1499000,
+            'Company Profile': 2499000,
+            'Web-Catalog': 3499000,
+            'Web-Store': 4999000,
+            'Custom Web App': 7500000
+        },
+        
+        // Add-ons
+        addOnsList: [
+            { id: 'domain', label: 'Domain premium (.com/.co.id)', price: 600000 },
+            { id: 'pwa', label: 'PWA/APK', price: 500000 },
+            { id: 'chatbot', label: 'AI Chatbot 24jam', price: 300000 },
+            { id: 'staff', label: 'Management Staff Admin', price: 100000 },
+            { id: 'formdb', label: 'Form Order (database)', price: 100000 }
+        ],
+
+        get totalCalculation() {
+            let base = this.basePrices[this.selectedProductType] || 0;
+            let extras = this.selectedAddOns.reduce((sum, item) => sum + item.price, 0);
+            return base + extras;
+        },
+
+        showOrderModal: false,
+        showSuccessModal: false,
+
+        // --- HELPER FUNGSI ---
+        formatRupiah(num) {
+            return 'Rp ' + num.toLocaleString('id-ID');
+        },
+        
+        toggleAddOn(addon) {
+            const index = this.selectedAddOns.findIndex(a => a.id === addon.id);
+            if(index > -1) {
+                this.selectedAddOns.splice(index, 1);
+            } else {
+                this.selectedAddOns.push(addon);
+            }
+        },
+
+        // Submit order
+        submitOrder() {
+            const phoneNumber = '628818228815';
+            
+            // Membangun pesan WhatsApp yang rapi
+            const addonsText = this.selectedAddOns.length > 0 ? this.selectedAddOns.map(a => a.label).join(', ') : 'Tidak ada';
+            const message = encodeURIComponent(
+                `Halo Impresi, saya ingin memesan/konsultasi pembuatan ${this.selectedPackage}.\n\n` +
+                `Berikut detail pesanan saya:\n` +
+                `Nama: ${this.formData.name}\n` +
+                `Bisnis: ${this.formData.businessName}\n` +
+                `Slogan: ${this.formData.slogan}\n` +
+                `Deskripsi: ${this.formData.profileDesc}\n` +
+                `WA: ${this.formData.whatsapp}\n` +
+                `Tone Warna: ${this.formData.toneColor}\n` +
+                `Link Aset: ${this.formData.driveLink}\n` +
+                `Add-ons: ${addonsText}\n` +
+                `Total: ${this.formatRupiah(this.totalCalculation)}`
+            );
+
+            const url = `https://wa.me/${phoneNumber}?text=${message}`;
+            
+            // Buka WhatsApp di tab baru
+            window.open(url, '_blank');
+            
+            this.showOrderModal = false;
+            this.showSuccessModal = true;
+        },
+        
+        // State Live Editor Gambar
+        activeImageKey: '',
+        showImageModal: false,
+        newImageUrl: '',
+
+        // Data Utama Website (Editable & Simpan State)
+        siteData: {
+            brandName: 'impresi.store',
+            heroTitle: 'Ubah Pengunjung Menjadi Pembeli dengan Website Kelas Dunia',
+            heroSubtitle: 'Kami merancang Landing Page konversi tinggi, Company Profile prestisius, Web-Catalog interaktif, Web-Store siap pakai, serta Custom Web App untuk meroketkan skala bisnis Anda.',
+            heroImg: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+            
+            // Text Deskripsi Layanan Utama
+            service1Title: 'Landing Page High-Conversion',
+            service1Desc: 'Desain satu halaman fokus pada penawaran produk tunggal. Sangat optimal untuk kampanye iklan FB/IG/Google Ads guna melipatgandakan closing rate.',
+            service2Title: 'Company Profile Elegan',
+            service2Desc: 'Media representatif digital formal perusahaan untuk meningkatkan kredibilitas di mata klien, calon investor, serta publikasi profesional.',
+            service3Title: 'Web-Catalog Modern',
+            service3Desc: 'Galeri pameran produk digital interaktif tanpa checkout rumit. Pelanggan bebas menjelajah spesifikasi produk lalu langsung pesan via WhatsApp.',
+            service4Title: 'Web-Store (Toko Online)',
+            service4Desc: 'Website e-commerce mandiri lengkap dengan keranjang belanja otomatis, integrasi kurir pengiriman domestik, dan gerbang pembayaran aman.',
+            service5Title: 'Custom Website & Web-App',
+            service5Desc: 'Sistem aplikasi berbasis web yang dibuat khusus mengikuti skema alur proses bisnis unik, dashboard internal, atau database custom Anda.',
+            
+            // Portfolio Titles & Images
+            portLandingTitle: 'Landing Page Diet Sehat & Kebugaran',
+            portLandingImg: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&q=80',
+            
+            portComprofTitle: 'Company Profile PT Semesta Logistik',
+            portComprofImg: 'https://images.unsplash.com/photo-1527689368864-3a821dbccc34?auto=format&fit=crop&w=600&q=80',
+            
+            portCatalogTitle: 'Web-Catalog Showroom Mobil Mewah',
+            portCatalogImg: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=600&q=80',
+
+            portStoreTitle: 'Toko Online Fashion Lokal - ModeKlasik',
+            portStoreImg: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=80',
+
+            portCustomTitle: 'Sistem Portal Klinik Rawat Jalan Kustom',
+            portCustomImg: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
+
+            // Prices
+            priceLanding: 'Rp 1.499.000',
+            priceComprof: 'Rp 2.499.000',
+            priceCatalog: 'Rp 3.499.000',
+            priceStore: 'Rp 4.999.000',
+            priceCustom: 'Mulai Rp 7.500.000'
+        },
+
+        // Cadangan data bawaan untuk fungsi Reset
+        defaultData: {
+            brandName: 'impresi.store',
+            heroTitle: 'Ubah Pengunjung Menjadi Pembeli dengan Website Kelas Dunia',
+            heroSubtitle: 'Kami merancang Landing Page konversi tinggi, Company Profile prestisius, Web-Catalog interaktif, Web-Store siap pakai, serta Custom Web App untuk meroketkan skala bisnis Anda.',
+            heroImg: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+            service1Title: 'Landing Page High-Conversion',
+            service1Desc: 'Desain satu halaman fokus pada penawaran produk tunggal. Sangat optimal untuk kampanye iklan FB/IG/Google Ads guna melipatgandakan closing rate.',
+            service2Title: 'Company Profile Elegan',
+            service2Desc: 'Media representatif digital formal perusahaan untuk meningkatkan kredibilitas di mata klien, calon investor, serta publikasi profesional.',
+            service3Title: 'Web-Catalog Modern',
+            service3Desc: 'Galeri pameran produk digital interaktif tanpa checkout rumit. Pelanggan bebas menjelajah spesifikasi produk lalu langsung pesan via WhatsApp.',
+            service4Title: 'Web-Store (Toko Online)',
+            service4Desc: 'Website e-commerce mandiri lengkap dengan keranjang belanja otomatis, integrasi kurir pengiriman domestik, dan gerbang pembayaran aman.',
+            service5Title: 'Custom Website & Web-App',
+            service5Desc: 'Sistem aplikasi berbasis web yang dibuat khusus mengikuti skema alur proses bisnis unik, dashboard internal, atau database custom Anda.',
+            portLandingTitle: 'Landing Page Diet Sehat & Kebugaran',
+            portLandingImg: 'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=600&q=80',
+            portComprofTitle: 'Company Profile PT Semesta Logistik',
+            portComprofImg: 'https://images.unsplash.com/photo-1527689368864-3a821dbccc34?auto=format&fit=crop&w=600&q=80',
+            portCatalogTitle: 'Web-Catalog Showroom Mobil Mewah',
+            portCatalogImg: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=600&q=80',
+            portStoreTitle: 'Toko Online Fashion Lokal - ModeKlasik',
+            portStoreImg: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=600&q=80',
+            portCustomTitle: 'Sistem Portal Klinik Rawat Jalan Kustom',
+            portCustomImg: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&w=600&q=80',
+            priceLanding: 'Rp 1.499.000',
+            priceComprof: 'Rp 2.499.000',
+            priceCatalog: 'Rp 3.499.000',
+            priceStore: 'Rp 4.999.000',
+            priceCustom: 'Mulai Rp 7.500.000'
+        },
+
+        // Helper fungsi editor gambar
+        triggerEditImage(key) {
+            if(!this.liveEditorEnabled) return;
+            this.activeImageKey = key;
+            this.newImageUrl = this.siteData[key];
+            this.showImageModal = true;
+        },
+        saveImage() {
+            if(this.newImageUrl.trim() !== '') {
+                this.siteData[this.activeImageKey] = this.newImageUrl;
+            }
+            this.showImageModal = false;
+        },
+        // Reset data ke default
+        resetToDefault() {
+            this.siteData = JSON.parse(JSON.stringify(this.defaultData));
+        },
+        // Buka form order dari paket
+        openOrder(packageName, productType) {
+            this.selectedPackage = packageName;
+            this.selectedProductType = productType;
+            this.showOrderModal = true;
+        },
+        // Submit order
+        submitOrder() {
+            this.showOrderModal = false;
+            this.showSuccessModal = true;
+        }
+    }"
+>
+    <!-- WATERMARK PROTEKSI -->
+    <div class="fixed inset-0 z-[9999] pointer-events-none flex items-center justify-center overflow-hidden select-none">
+        <span class="text-[12rem] font-black text-gray-400 rotate-[-45deg] opacity-10 whitespace-nowrap">Ausomm.online</span>
+    </div>
+
+    <!-- NOTIFIKASI STATUS LIVE EDITOR -->
+    <div class="bg-darkCharcoal text-white text-center py-2 text-xs md:text-sm px-4 flex flex-wrap items-center justify-center gap-2 border-b border-gray-700">
+        <span class="inline-flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full" :class="liveEditorEnabled ? 'bg-emerald-500 animate-pulse' : 'bg-gray-500'"></span>
+            <span class="font-bold" x-text="liveEditorEnabled ? 'Live Editor Aktif' : 'Preview Tampilan Aktif'"></span>
+        </span>
+        <span class="text-gray-500 hidden md:inline">|</span>
+        <span class="text-gray-300 text-[11px] md:text-xs" x-show="liveEditorEnabled">Anda bisa langsung mengklik teks/judul & gambar apa saja pada halaman untuk mengubah kontennya.</span>
+        <span class="text-gray-300 text-[11px] md:text-xs" x-show="!liveEditorEnabled">Ini adalah pratinjau responsif final untuk calon klien Anda.</span>
+        <button 
+            @click="liveEditorEnabled = !liveEditorEnabled" 
+            class="ml-2 bg-coralRed hover:bg-opacity-90 text-white text-[11px] font-extrabold px-3 py-1 rounded-md transition-all shadow">
+            <span x-text="liveEditorEnabled ? 'Nonaktifkan Editor' : 'Aktifkan Editor'"></span>
+        </button>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="bg-white shadow-sm sticky top-0 z-40 border-b border-gray-100">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Brand Logo -->
+            <a href="#" class="text-2xl font-black text-darkCharcoal flex items-center space-x-2">
+                <span class="w-4 h-4 bg-coralRed rounded-full shadow-sm"></span>
+                <span 
+                    :contenteditable="liveEditorEnabled" 
+                    @blur="siteData.brandName = $event.target.innerText" 
+                    x-text="siteData.brandName" 
+                    class="focus:outline-none focus:ring-2 focus:ring-coralRed focus:ring-offset-2 px-1 rounded transition editable">
+                </span>
+            </a>
+            
+            <!-- Links -->
+            <div class="hidden md:flex space-x-8 font-bold text-sm">
+                <a href="#solusi-layanan" class="text-darkCharcoal hover:text-coralRed transition">Layanan Digital</a>
+                <a href="#alur-kerja" class="text-darkCharcoal hover:text-coralRed transition">Alur Kerja</a>
+                <a href="#karya-portofolio" class="text-darkCharcoal hover:text-coralRed transition">Portofolio</a>
+                <a href="#paket-pilihan" class="text-darkCharcoal hover:text-coralRed transition">Paket & Harga</a>
+                <a href="#testimoni" class="text-darkCharcoal hover:text-coralRed transition">Testimoni</a>
+                <a href="#faq" class="text-darkCharcoal hover:text-coralRed transition">FAQ</a>
+            </div>
+            
+            <!-- CTA & Sidebar Trigger -->
+            <div class="flex items-center space-x-4">
+                <a href="#paket-pilihan" class="bg-coralRed text-white px-5 py-2.5 rounded-xl shadow hover:bg-opacity-95 transition font-extrabold text-xs tracking-wider uppercase">
+                    Order Website
+                </a>
+                <!-- Control Panel Slider Toggle -->
+                <button 
+                    @click="showSidebar = !showSidebar" 
+                    class="bg-darkCharcoal text-white w-10 h-10 rounded-xl flex items-center justify-center hover:bg-coralRed transition duration-300 shadow"
+                    title="Buka Panel Editor Kontrol">
+                    <i class="fa-solid fa-sliders text-base"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="container mx-auto px-6 py-12 md:py-20 flex flex-col lg:flex-row items-center gap-12">
+        <div class="lg:w-1/2 space-y-6">
+            <div class="inline-flex items-center gap-2 bg-red-50 text-coralRed px-3 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
+                <i class="fa-solid fa-cloud-arrow-up text-xs"></i> Solusi Pengganti ausomm.online
+            </div>
+            <h1 class="text-4xl md:text-5xl lg:text-[56px] font-extrabold text-darkCharcoal leading-[1.1] editable"
+                :contenteditable="liveEditorEnabled" 
+                @blur="siteData.heroTitle = $event.target.innerText" 
+                x-text="siteData.heroTitle">
+            </h1>
+            <p class="text-gray-600 text-base md:text-lg leading-relaxed editable"
+               :contenteditable="liveEditorEnabled" 
+               @blur="siteData.heroSubtitle = $event.target.innerText" 
+               x-text="siteData.heroSubtitle">
+            </p>
+            <div class="pt-4 flex flex-col sm:flex-row gap-4">
+                <a href="#paket-pilihan" class="bg-darkCharcoal text-white text-center px-8 py-4 rounded-xl font-extrabold hover:bg-coralRed transition duration-300 shadow-md">
+                    Lihat Pilihan Paket
+                </a>
+                <a href="#karya-portofolio" class="border-2 border-darkCharcoal text-darkCharcoal text-center px-8 py-4 rounded-xl font-extrabold hover:bg-darkCharcoal hover:text-white transition duration-300">
+                    Lihat Portofolio Kami
+                </a>
+            </div>
+        </div>
+        
+        <!-- Hero Graphic (Editable) -->
+        <div class="lg:w-1/2 relative group w-full">
+            <div class="absolute -inset-1.5 bg-gradient-to-r from-coralRed to-darkCharcoal rounded-2xl blur opacity-20 group-hover:opacity-35 transition duration-1000"></div>
+            <div class="relative bg-white p-3 rounded-2xl shadow-xl">
+                <img 
+                    :src="siteData.heroImg" 
+                    alt="Hero Impresi Store" 
+                    class="rounded-xl w-full object-cover h-80 md:h-[400px] transition-all duration-300"
+                    :class="liveEditorEnabled ? 'cursor-pointer hover:brightness-75' : ''"
+                    @click="triggerEditImage('heroImg')">
+                
+                <template x-if="liveEditorEnabled">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 pointer-events-none transition duration-300">
+                        <span class="bg-coralRed text-white px-4 py-2.5 rounded-xl font-extrabold shadow-lg flex items-center gap-2 text-xs">
+                            <i class="fa-solid fa-image"></i> Ganti Gambar Hero
+                        </span>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </header>
+
+    <!-- SERVICES SECTION (5 Major Products) -->
+    <section id="solusi-layanan" class="bg-white py-20 border-t border-b border-gray-100">
+        <div class="container mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-coralRed font-extrabold text-xs tracking-widest uppercase block mb-2">Our Specialties</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-darkCharcoal mb-4">5 Pilar Solusi Web Kreatif</h2>
+                <p class="text-gray-500 text-sm md:text-base">Membangun ekosistem web yang andal, cepat diakses, estetis, dan fungsional sesuai kebutuhan spesifik Anda.</p>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Service Card 1: Landing Page -->
+                <div class="p-8 border border-gray-100 rounded-2xl bg-lightGray hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-coralRed text-white flex items-center justify-center rounded-xl mb-6 text-xl shadow-md shadow-red-200">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-darkCharcoal editable" 
+                            :contenteditable="liveEditorEnabled" 
+                            @blur="siteData.service1Title = $event.target.innerText" 
+                            x-text="siteData.service1Title">
+                        </h3>
+                        <p class="text-gray-600 text-sm leading-relaxed editable" 
+                           :contenteditable="liveEditorEnabled" 
+                           @blur="siteData.service1Desc = $event.target.innerText" 
+                           x-text="siteData.service1Desc">
+                        </p>
+                    </div>
+                    <a href="#paket-pilihan" @click="activeTab = 'landing'" class="text-xs font-bold text-coralRed mt-6 inline-flex items-center gap-1.5 hover:underline">
+                        Lihat Estimasi Paket <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                
+                <!-- Service Card 2: Company Profile -->
+                <div class="p-8 border border-gray-100 rounded-2xl bg-lightGray hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-darkCharcoal text-white flex items-center justify-center rounded-xl mb-6 text-xl shadow-md shadow-gray-300">
+                            <i class="fa-solid fa-building"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-darkCharcoal editable" 
+                            :contenteditable="liveEditorEnabled" 
+                            @blur="siteData.service2Title = $event.target.innerText" 
+                            x-text="siteData.service2Title">
+                        </h3>
+                        <p class="text-gray-600 text-sm leading-relaxed editable" 
+                           :contenteditable="liveEditorEnabled" 
+                           @blur="siteData.service2Desc = $event.target.innerText" 
+                           x-text="siteData.service2Desc">
+                        </p>
+                    </div>
+                    <a href="#paket-pilihan" @click="activeTab = 'comprof'" class="text-xs font-bold text-coralRed mt-6 inline-flex items-center gap-1.5 hover:underline">
+                        Lihat Estimasi Paket <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+                
+                <!-- Service Card 3: Web-Catalog -->
+                <div class="p-8 border border-gray-100 rounded-2xl bg-lightGray hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-coralRed text-white flex items-center justify-center rounded-xl mb-6 text-xl shadow-md shadow-red-200">
+                            <i class="fa-solid fa-images"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-darkCharcoal editable" 
+                            :contenteditable="liveEditorEnabled" 
+                            @blur="siteData.service3Title = $event.target.innerText" 
+                            x-text="siteData.service3Title">
+                        </h3>
+                        <p class="text-gray-600 text-sm leading-relaxed editable" 
+                           :contenteditable="liveEditorEnabled" 
+                           @blur="siteData.service3Desc = $event.target.innerText" 
+                           x-text="siteData.service3Desc">
+                        </p>
+                    </div>
+                    <a href="#paket-pilihan" @click="activeTab = 'catalog'" class="text-xs font-bold text-coralRed mt-6 inline-flex items-center gap-1.5 hover:underline">
+                        Lihat Estimasi Paket <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Service Card 4: Web-Store -->
+                <div class="p-8 border border-gray-100 rounded-2xl bg-lightGray hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-darkCharcoal text-white flex items-center justify-center rounded-xl mb-6 text-xl shadow-md shadow-gray-300">
+                            <i class="fa-solid fa-cart-shopping"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-darkCharcoal editable" 
+                            :contenteditable="liveEditorEnabled" 
+                            @blur="siteData.service4Title = $event.target.innerText" 
+                            x-text="siteData.service4Title">
+                        </h3>
+                        <p class="text-gray-600 text-sm leading-relaxed editable" 
+                           :contenteditable="liveEditorEnabled" 
+                           @blur="siteData.service4Desc = $event.target.innerText" 
+                           x-text="siteData.service4Desc">
+                        </p>
+                    </div>
+                    <a href="#paket-pilihan" @click="activeTab = 'store'" class="text-xs font-bold text-coralRed mt-6 inline-flex items-center gap-1.5 hover:underline">
+                        Lihat Estimasi Paket <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <!-- Service Card 5: Custom Website & Web App -->
+                <div class="p-8 border border-gray-100 rounded-2xl bg-lightGray hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 flex flex-col justify-between md:col-span-2 lg:col-span-1">
+                    <div>
+                        <div class="w-12 h-12 bg-coralRed text-white flex items-center justify-center rounded-xl mb-6 text-xl shadow-md shadow-red-200">
+                            <i class="fa-solid fa-laptop-code"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3 text-darkCharcoal editable" 
+                            :contenteditable="liveEditorEnabled" 
+                            @blur="siteData.service5Title = $event.target.innerText" 
+                            x-text="siteData.service5Title">
+                        </h3>
+                        <p class="text-gray-600 text-sm leading-relaxed editable" 
+                           :contenteditable="liveEditorEnabled" 
+                           @blur="siteData.service5Desc = $event.target.innerText" 
+                           x-text="siteData.service5Desc">
+                        </p>
+                    </div>
+                    <a href="#paket-pilihan" @click="activeTab = 'webapp'" class="text-xs font-bold text-coralRed mt-6 inline-flex items-center gap-1.5 hover:underline">
+                        Lihat Estimasi Paket <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ALUR KERJA SECTION (Added from image_863367.png) -->
+    <section id="alur-kerja" class="bg-white py-20 border-b border-gray-100">
+        <div class="container mx-auto px-6">
+            <div class="text-left mb-12">
+                <span class="inline-block bg-red-50 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Proses Kerja</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-darkCharcoal">Alur kerja yang simpel &amp; terstruktur</h2>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Step 1 -->
+                <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                    <span class="text-5xl font-black text-red-100 block mb-4">01</span>
+                    <h3 class="text-lg font-bold text-darkCharcoal mb-2">Konsultasi</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Diskusi kebutuhan &amp; tujuan bisnis Anda secara menyeluruh.</p>
+                </div>
+                <!-- Step 2 -->
+                <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                    <span class="text-5xl font-black text-red-100 block mb-4">02</span>
+                    <h3 class="text-lg font-bold text-darkCharcoal mb-2">Desain &amp; Development</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Kami bangun sistem web sesuai brief dan mockup estetis yang disepakati.</p>
+                </div>
+                <!-- Step 3 -->
+                <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                    <span class="text-5xl font-black text-red-100 block mb-4">03</span>
+                    <h3 class="text-lg font-bold text-darkCharcoal mb-2">Revisi</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Sesuaikan detail, aset gambar, dan copywriting hingga sesuai ekspektasi.</p>
+                </div>
+                <!-- Step 4 -->
+                <div class="bg-white border border-gray-100 p-6 rounded-2xl shadow-sm hover:shadow-md transition">
+                    <span class="text-5xl font-black text-red-100 block mb-4">04</span>
+                    <h3 class="text-lg font-bold text-darkCharcoal mb-2">Live / Launch</h3>
+                    <p class="text-gray-500 text-sm leading-relaxed">Website Anda tayang di server cloud andal dan siap mendatangkan pembeli.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- KENAPA KAMI SECTION (Added from image_863367.png) -->
+    <section class="bg-darkCharcoal py-20 text-white relative overflow-hidden">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-coralRed opacity-10 blur-2xl"></div>
+        <div class="container mx-auto px-6">
+            <div class="text-left mb-12">
+                <span class="inline-block bg-white/10 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Kenapa impresi.store</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold">Alasan bisnis mempercayakan project mereka ke kami</h2>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Reason 1 -->
+                <div class="bg-[#34495E]/50 border border-gray-700 p-6 rounded-2xl hover:border-coralRed transition">
+                    <div class="w-10 h-10 bg-coralRed/20 text-coralRed flex items-center justify-center rounded-xl mb-4 text-lg">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Cepat &amp; Responsif</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">Pengerjaan tepat waktu, dengan komunikasi lancar tanpa hambatan.</p>
+                </div>
+                <!-- Reason 2 -->
+                <div class="bg-[#34495E]/50 border border-gray-700 p-6 rounded-2xl hover:border-coralRed transition">
+                    <div class="w-10 h-10 bg-coralRed/20 text-coralRed flex items-center justify-center rounded-xl mb-4 text-lg">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Harga Transparan</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">Tidak ada biaya tersembunyi, semua dihitung jelas dari awal kesepakatan.</p>
+                </div>
+                <!-- Reason 3 -->
+                <div class="bg-[#34495E]/50 border border-gray-700 p-6 rounded-2xl hover:border-coralRed transition">
+                    <div class="w-10 h-10 bg-coralRed/20 text-coralRed flex items-center justify-center rounded-xl mb-4 text-lg">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Support After-Sales</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">Bantuan teknis setelah website Anda online tetap tersedia untuk Anda.</p>
+                </div>
+                <!-- Reason 4 -->
+                <div class="bg-[#34495E]/50 border border-gray-700 p-6 rounded-2xl hover:border-coralRed transition">
+                    <div class="w-10 h-10 bg-coralRed/20 text-coralRed flex items-center justify-center rounded-xl mb-4 text-lg">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                    <h3 class="text-lg font-bold mb-2">Bisa Full Custom</h3>
+                    <p class="text-gray-300 text-sm leading-relaxed">Fleksibel menyesuaikan desain &amp; sistem program dengan keunikan usaha Anda.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PORTFOLIO SECTION -->
+    <section id="karya-portofolio" class="py-20 bg-lightGray">
+        <div class="container mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-16">
+                <span class="text-coralRed font-extrabold text-xs tracking-widest uppercase block mb-2">Our Masterpieces</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-darkCharcoal mb-4">Galeri Project Sukses Kami</h2>
+                <p class="text-gray-500 text-sm md:text-base">Hasil pengerjaan website yang mewakili kualitas keahlian dan kepuasan klien kami.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Portfolio: Landing Page -->
+                <div class="bg-white rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 p-4">
+                    <div class="relative overflow-hidden rounded-xl h-56 bg-gray-100">
+                        <img :src="siteData.portLandingImg" alt="Portfolio Landing" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                        <template x-if="liveEditorEnabled">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                <button @click="triggerEditImage('portLandingImg')" class="bg-coralRed text-white rounded-lg py-2 px-4 text-xs font-bold shadow-lg">
+                                    <i class="fa-solid fa-image mr-1"></i> Ganti Gambar Mockup
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="pt-4 pb-2">
+                        <span class="text-coralRed text-[10px] font-extrabold uppercase tracking-widest">LANDING PAGE</span>
+                        <h3 class="text-base font-bold text-darkCharcoal editable mt-1"
+                            :contenteditable="liveEditorEnabled"
+                            @blur="siteData.portLandingTitle = $event.target.innerText"
+                            x-text="siteData.portLandingTitle"></h3>
+                    </div>
+                </div>
+
+                <!-- Portfolio: Company Profile -->
+                <div class="bg-white rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 p-4">
+                    <div class="relative overflow-hidden rounded-xl h-56 bg-gray-100">
+                        <img :src="siteData.portComprofImg" alt="Portfolio Comprof" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                        <template x-if="liveEditorEnabled">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                <button @click="triggerEditImage('portComprofImg')" class="bg-coralRed text-white rounded-lg py-2 px-4 text-xs font-bold shadow-lg">
+                                    <i class="fa-solid fa-image mr-1"></i> Ganti Gambar Mockup
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="pt-4 pb-2">
+                        <span class="text-darkCharcoal text-[10px] font-extrabold uppercase tracking-widest">COMPANY PROFILE</span>
+                        <h3 class="text-base font-bold text-darkCharcoal editable mt-1"
+                            :contenteditable="liveEditorEnabled"
+                            @blur="siteData.portComprofTitle = $event.target.innerText"
+                            x-text="siteData.portComprofTitle"></h3>
+                    </div>
+                </div>
+
+                <!-- Portfolio: Catalog -->
+                <div class="bg-white rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 p-4">
+                    <div class="relative overflow-hidden rounded-xl h-56 bg-gray-100">
+                        <img :src="siteData.portCatalogImg" alt="Portfolio Catalog" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                        <template x-if="liveEditorEnabled">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                <button @click="triggerEditImage('portCatalogImg')" class="bg-coralRed text-white rounded-lg py-2 px-4 text-xs font-bold shadow-lg">
+                                    <i class="fa-solid fa-image mr-1"></i> Ganti Gambar Mockup
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="pt-4 pb-2">
+                        <span class="text-coralRed text-[10px] font-extrabold uppercase tracking-widest">WEB-CATALOG</span>
+                        <h3 class="text-base font-bold text-darkCharcoal editable mt-1"
+                            :contenteditable="liveEditorEnabled"
+                            @blur="siteData.portCatalogTitle = $event.target.innerText"
+                            x-text="siteData.portCatalogTitle"></h3>
+                    </div>
+                </div>
+
+                <!-- Portfolio: Store -->
+                <div class="bg-white rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 p-4">
+                    <div class="relative overflow-hidden rounded-xl h-56 bg-gray-100">
+                        <img :src="siteData.portStoreImg" alt="Portfolio Store" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                        <template x-if="liveEditorEnabled">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                <button @click="triggerEditImage('portStoreImg')" class="bg-coralRed text-white rounded-lg py-2 px-4 text-xs font-bold shadow-lg">
+                                    <i class="fa-solid fa-image mr-1"></i> Ganti Gambar Mockup
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="pt-4 pb-2">
+                        <span class="text-darkCharcoal text-[10px] font-extrabold uppercase tracking-widest">WEB-STORE (E-COMMERCE)</span>
+                        <h3 class="text-base font-bold text-darkCharcoal editable mt-1"
+                            :contenteditable="liveEditorEnabled"
+                            @blur="siteData.portStoreTitle = $event.target.innerText"
+                            x-text="siteData.portStoreTitle"></h3>
+                    </div>
+                </div>
+
+                <!-- Portfolio: Custom WebApp -->
+                <div class="bg-white rounded-2xl overflow-hidden group shadow-md hover:shadow-xl transition-all duration-300 p-4 md:col-span-2 lg:col-span-1">
+                    <div class="relative overflow-hidden rounded-xl h-56 bg-gray-100">
+                        <img :src="siteData.portCustomImg" alt="Portfolio Custom" class="w-full h-full object-cover transition duration-500 group-hover:scale-105" />
+                        <template x-if="liveEditorEnabled">
+                            <div class="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                                <button @click="triggerEditImage('portCustomImg')" class="bg-coralRed text-white rounded-lg py-2 px-4 text-xs font-bold shadow-lg">
+                                    <i class="fa-solid fa-image mr-1"></i> Ganti Gambar Mockup
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="pt-4 pb-2">
+                        <span class="text-coralRed text-[10px] font-extrabold uppercase tracking-widest">CUSTOM WEB APP</span>
+                        <h3 class="text-base font-bold text-darkCharcoal editable mt-1"
+                            :contenteditable="liveEditorEnabled"
+                            @blur="siteData.portCustomTitle = $event.target.innerText"
+                            x-text="siteData.portCustomTitle"></h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING & PACKAGES SECTION (Tabs for 5 Products) -->
+    <section id="paket-pilihan" class="bg-white py-20 border-t border-gray-100">
+        <div class="container mx-auto px-6">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-coralRed font-extrabold text-xs tracking-widest uppercase block mb-2">Pilihan Paket Investasi</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-darkCharcoal mb-4">Estimasi Harga &amp; Spesifikasi</h2>
+                <p class="text-gray-500 text-sm md:text-base">Pilih kategori layanan yang ingin Anda kembangkan. Semua paket dikerjakan langsung oleh developer handal.</p>
+            </div>
+
+            <!-- TABS CONTROLLER (5 Products) -->
+            <div class="flex flex-wrap justify-center items-center gap-2 mb-12 max-w-4xl mx-auto">
+                <button 
+                    @click="activeTab = 'landing'" 
+                    class="px-5 py-3 rounded-xl font-extrabold text-xs md:text-sm transition duration-200 border shadow-sm"
+                    :class="activeTab === 'landing' ? 'bg-coralRed text-white border-coralRed' : 'bg-lightGray text-darkCharcoal hover:bg-gray-200 border-gray-200'">
+                    <i class="fa-solid fa-bullseye mr-2"></i> Landing Page
+                </button>
+                <button 
+                    @click="activeTab = 'comprof'" 
+                    class="px-5 py-3 rounded-xl font-extrabold text-xs md:text-sm transition duration-200 border shadow-sm"
+                    :class="activeTab === 'comprof' ? 'bg-coralRed text-white border-coralRed' : 'bg-lightGray text-darkCharcoal hover:bg-gray-200 border-gray-200'">
+                    <i class="fa-solid fa-building mr-2"></i> Company Profile
+                </button>
+                <button 
+                    @click="activeTab = 'catalog'" 
+                    class="px-5 py-3 rounded-xl font-extrabold text-xs md:text-sm transition duration-200 border shadow-sm"
+                    :class="activeTab === 'catalog' ? 'bg-coralRed text-white border-coralRed' : 'bg-lightGray text-darkCharcoal hover:bg-gray-200 border-gray-200'">
+                    <i class="fa-solid fa-images mr-2"></i> Web-Catalog
+                </button>
+                <button 
+                    @click="activeTab = 'store'" 
+                    class="px-5 py-3 rounded-xl font-extrabold text-xs md:text-sm transition duration-200 border shadow-sm"
+                    :class="activeTab === 'store' ? 'bg-coralRed text-white border-coralRed' : 'bg-lightGray text-darkCharcoal hover:bg-gray-200 border-gray-200'">
+                    <i class="fa-solid fa-cart-shopping mr-2"></i> Web-Store
+                </button>
+                <button 
+                    @click="activeTab = 'webapp'" 
+                    class="px-5 py-3 rounded-xl font-extrabold text-xs md:text-sm transition duration-200 border shadow-sm"
+                    :class="activeTab === 'webapp' ? 'bg-coralRed text-white border-coralRed' : 'bg-lightGray text-darkCharcoal hover:bg-gray-200 border-gray-200'">
+                    <i class="fa-solid fa-laptop-code mr-2"></i> Web App Kustom
+                </button>
+            </div>
+
+            <!-- TAB DETAILS CONTAINER -->
+            <div class="max-w-3xl mx-auto">
+                
+                <!-- TAB 1: LANDING PAGE -->
+                <div x-show="activeTab === 'landing'" x-transition class="bg-lightGray rounded-3xl p-8 md:p-12 border border-gray-100 shadow-lg flex flex-col md:flex-row justify-between gap-8 items-center">
+                    <div class="space-y-6 flex-1">
+                        <div class="inline-flex bg-red-100 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">High Conversion</div>
+                        <h3 class="text-2xl md:text-3xl font-extrabold text-darkCharcoal">Paket Landing Page</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Fokus utama paket ini adalah kecepatan muat (fast loading), layout persuasif, copywriting tajam, serta integrasi tombol WhatsApp / form order langsung guna meningkatkan persentase penjualan produk Anda.</p>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Desain Responsif Mobile-First</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> 1 Halaman Penjualan Panjang &amp; Persuasif</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Integrasi Google Analytics &amp; Pixel Tracker</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Free Domain &amp; Cloud Hosting 1 Tahun</li>
+                        </ul>
+                    </div>
+                    <div class="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-sm w-full md:w-80 flex flex-col justify-between h-72">
+                        <div>
+                            <span class="text-xs text-gray-400 font-extrabold uppercase tracking-widest block">Investasi Mulai</span>
+                            <div class="text-3xl font-black text-coralRed my-3 editable" :contenteditable="liveEditorEnabled" @blur="siteData.priceLanding = $event.target.innerText" x-text="siteData.priceLanding"></div>
+                            <span class="text-[11px] text-gray-400 block mt-1">Estimasi pengerjaan: 3-5 Hari Kerja</span>
+                        </div>
+                        <button @click="openOrder('Paket Landing Page Premium', 'Landing Page')" class="w-full py-3.5 bg-darkCharcoal text-white rounded-xl font-extrabold text-xs tracking-wider uppercase hover:bg-coralRed hover:shadow-lg transition">Pilih Paket Ini</button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: COMPANY PROFILE -->
+                <div x-show="activeTab === 'comprof'" x-transition class="bg-lightGray rounded-3xl p-8 md:p-12 border border-gray-100 shadow-lg flex flex-col md:flex-row justify-between gap-8 items-center">
+                    <div class="space-y-6 flex-1">
+                        <div class="inline-flex bg-red-100 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Corporate Identity</div>
+                        <h3 class="text-2xl md:text-3xl font-extrabold text-darkCharcoal">Paket Company Profile</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Presentasi profil bisnis digital resmi. Cocok untuk badan usaha, UMKM berkembang, hingga korporasi besar yang mengedepankan penampilan bersih, profesional, elegan, dan informatif bagi calon investor.</p>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> 5 Halaman Utama (Home, About, Services, Gallery, Contact)</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Integrasi Google Maps, Email Bisnis (@nama-perusahaan.com)</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Panel Admin WordPress yang Sangat Mudah Di-update</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Keamanan SSL Tinggi &amp; Backup Otomatis</li>
+                        </ul>
+                    </div>
+                    <div class="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-sm w-full md:w-80 flex flex-col justify-between h-72">
+                        <div>
+                            <span class="text-xs text-gray-400 font-extrabold uppercase tracking-widest block">Investasi Mulai</span>
+                            <div class="text-3xl font-black text-coralRed my-3 editable" :contenteditable="liveEditorEnabled" @blur="siteData.priceComprof = $event.target.innerText" x-text="siteData.priceComprof"></div>
+                            <span class="text-[11px] text-gray-400 block mt-1">Estimasi pengerjaan: 5-7 Hari Kerja</span>
+                        </div>
+                        <button @click="openOrder('Paket Company Profile Profesional', 'Company Profile')" class="w-full py-3.5 bg-darkCharcoal text-white rounded-xl font-extrabold text-xs tracking-wider uppercase hover:bg-coralRed hover:shadow-lg transition">Pilih Paket Ini</button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: WEB-CATALOG -->
+                <div x-show="activeTab === 'catalog'" x-transition class="bg-lightGray rounded-3xl p-8 md:p-12 border border-gray-100 shadow-lg flex flex-col md:flex-row justify-between gap-8 items-center">
+                    <div class="space-y-6 flex-1">
+                        <div class="inline-flex bg-red-100 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Product Showcase</div>
+                        <h3 class="text-2xl md:text-3xl font-extrabold text-darkCharcoal">Paket Web-Catalog</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Tampilkan ratusan produk unggulan Anda dalam kategori yang rapi dan terorganisasi dengan baik. Tanpa kerumitan sistem transaksi online rumit, pelanggan cukup menekan tombol "Tanya CS / Order via WA" di tiap detail produk.</p>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Sistem Unggah Produk &amp; Kategori Dinamis</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Form Pesanan Otomatis Mengirim Detail Produk ke WhatsApp</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Fitur Kolom Pencarian &amp; Filter Harga/Tipe Produk</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Panduan Pengoperasian Input Produk Mandiri</li>
+                        </ul>
+                    </div>
+                    <div class="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-sm w-full md:w-80 flex flex-col justify-between h-72">
+                        <div>
+                            <span class="text-xs text-gray-400 font-extrabold uppercase tracking-widest block">Investasi Mulai</span>
+                            <div class="text-3xl font-black text-coralRed my-3 editable" :contenteditable="liveEditorEnabled" @blur="siteData.priceCatalog = $event.target.innerText" x-text="siteData.priceCatalog"></div>
+                            <span class="text-[11px] text-gray-400 block mt-1">Estimasi pengerjaan: 7-10 Hari Kerja</span>
+                        </div>
+                        <button @click="openOrder('Paket Web-Catalog Bisnis', 'Web-Catalog')" class="w-full py-3.5 bg-darkCharcoal text-white rounded-xl font-extrabold text-xs tracking-wider uppercase hover:bg-coralRed hover:shadow-lg transition">Pilih Paket Ini</button>
+                    </div>
+                </div>
+
+                <!-- TAB 4: WEB-STORE (E-COMMERCE) -->
+                <div x-show="activeTab === 'store'" x-transition class="bg-lightGray rounded-3xl p-8 md:p-12 border border-gray-100 shadow-lg flex flex-col md:flex-row justify-between gap-8 items-center">
+                    <div class="space-y-6 flex-1">
+                        <div class="inline-flex bg-red-100 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Automated Sales</div>
+                        <h3 class="text-2xl md:text-3xl font-extrabold text-darkCharcoal">Paket Web-Store (Toko Online)</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Website e-commerce canggih yang bekerja otomatis 24 jam. Sistem mengalkulasi harga, mengecek ongkos kirim real-time (JNE, J&amp;T, Sicepat), memproses gerbang pembayaran QRIS/Virtual Account, dan mencatat invoice pelanggan secara otomatis.</p>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Keranjang Belanja Dinamis &amp; Halaman Checkout Khusus</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Integrasi API RajaOngkir (Cek Tarif Seluruh Kecamatan Indonesia)</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Dukungan Payment Gateway (Midtrans/Xendit/Duitku)</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Sistem Inventaris Stok &amp; Kupon Potongan Harga</li>
+                        </ul>
+                    </div>
+                    <div class="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-sm w-full md:w-80 flex flex-col justify-between h-72">
+                        <div>
+                            <span class="text-xs text-gray-400 font-extrabold uppercase tracking-widest block">Investasi Mulai</span>
+                            <div class="text-3xl font-black text-coralRed my-3 editable" :contenteditable="liveEditorEnabled" @blur="siteData.priceStore = $event.target.innerText" x-text="siteData.priceStore"></div>
+                            <span class="text-[11px] text-gray-400 block mt-1">Estimasi pengerjaan: 10-14 Hari Kerja</span>
+                        </div>
+                        <button @click="openOrder('Paket Web-Store E-Commerce Lengkap', 'Web-Store')" class="w-full py-3.5 bg-darkCharcoal text-white rounded-xl font-extrabold text-xs tracking-wider uppercase hover:bg-coralRed hover:shadow-lg transition">Pilih Paket Ini</button>
+                    </div>
+                </div>
+
+                <!-- TAB 5: CUSTOM WEBSITE & WEB APP -->
+                <div x-show="activeTab === 'webapp'" x-transition class="bg-lightGray rounded-3xl p-8 md:p-12 border border-gray-100 shadow-lg flex flex-col md:flex-row justify-between gap-8 items-center">
+                    <div class="space-y-6 flex-1">
+                        <div class="inline-flex bg-red-100 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Tailor-Made Solutions</div>
+                        <h3 class="text-2xl md:text-3xl font-extrabold text-darkCharcoal">Paket Web-App Kustom</h3>
+                        <p class="text-sm text-gray-600 leading-relaxed">Website khusus yang dibangun dari nol sesuai spesifikasi teknis paling kompleks. Contohnya: Sistem Keanggaraan, Dashboard Logistik internal, Web Reservasi Terjadwal, Sistem HRM/CRM, atau platform keanggotaan premium.</p>
+                        <ul class="space-y-2.5 text-xs md:text-sm text-gray-700 font-medium">
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Desain UI/UX Unik dari Figma Sesuai Keinginan</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Arsitektur Skalabilitas Tinggi (Laravel, React, Node.js, atau PHP Modern)</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Hak Milik Kode Sumber (Full Source-Code ownership)</li>
+                            <li class="flex items-center"><i class="fa-solid fa-circle-check text-coralRed mr-2.5 text-base"></i> Dukungan Maintenance &amp; Garansi Keamanan Sistem</li>
+                        </ul>
+                    </div>
+                    <div class="text-center bg-white p-8 rounded-2xl border border-gray-200 shadow-sm w-full md:w-80 flex flex-col justify-between h-72">
+                        <div>
+                            <span class="text-xs text-gray-400 font-extrabold uppercase tracking-widest block">Investasi Mulai</span>
+                            <div class="text-3xl font-black text-coralRed my-3 editable" :contenteditable="liveEditorEnabled" @blur="siteData.priceCustom = $event.target.innerText" x-text="siteData.priceCustom"></div>
+                            <span class="text-[11px] text-gray-400 block mt-1">Estimasi pengerjaan: Sesuai Skup Proyek</span>
+                        </div>
+                        <button @click="openOrder('Paket Custom Web-App Khusus', 'Custom Web App')" class="w-full py-3.5 bg-darkCharcoal text-white rounded-xl font-extrabold text-xs tracking-wider uppercase hover:bg-coralRed hover:shadow-lg transition">Hubungi Konsultan Kami</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- TESTIMONIALS SECTION (Added from image_8633a5.png) -->
+    <section id="testimoni" class="bg-darkCharcoal py-20 text-white relative">
+        <div class="container mx-auto px-6">
+            <div class="text-left mb-12">
+                <span class="inline-block bg-white/10 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">Testimoni</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold">Apa kata klien tentang impresi.store</h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Testi 1 -->
+                <div class="bg-[#34495E]/40 border border-gray-700 p-8 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex text-amber-400 gap-1 mb-4 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6">"Prosesnya cepat dan komunikatif. Landing page campaign kami langsung boost konversi dalam seminggu."</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-coralRed flex items-center justify-center font-bold text-white shadow">AP</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Andi Pratama</h4>
+                            <span class="text-xs text-gray-400 block">Owner, Kopi Nusantara</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testi 2 -->
+                <div class="bg-[#34495E]/40 border border-gray-700 p-8 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex text-amber-400 gap-1 mb-4 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6">"Website company profile hasilnya profesional banget. Klien baru jadi lebih percaya sama brand kami."</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#1abc9c] flex items-center justify-center font-bold text-white shadow">RM</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Rina Marlina</h4>
+                            <span class="text-xs text-gray-400 block">Founder, Klinik Sehat</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Testi 3 -->
+                <div class="bg-[#34495E]/40 border border-gray-700 p-8 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <div class="flex text-amber-400 gap-1 mb-4 text-sm">
+                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                        </div>
+                        <p class="text-gray-300 text-sm leading-relaxed mb-6">"Web app inventory kami dibuat rapi dan sesuai flow bisnis. Support after sales juga responsif."</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-[#3498db] flex items-center justify-center font-bold text-white shadow">BW</div>
+                        <div>
+                            <h4 class="font-bold text-sm text-white">Bagus Wicaksono</h4>
+                            <span class="text-xs text-gray-400 block">CTO, InvenPro</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION (Added from image_8633a5.png & image_86364f.png) -->
+    <section id="faq" class="bg-white py-20" x-data="{ activeFaq: null }">
+        <div class="container mx-auto px-6 max-w-4xl">
+            <div class="text-left mb-12">
+                <span class="inline-block bg-red-50 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">FAQ</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-darkCharcoal">Pertanyaan yang sering ditanyakan</h2>
+            </div>
+
+            <div class="space-y-4">
+                <!-- FAQ 1 -->
+                <div class="border-b border-gray-100 pb-4">
+                    <button 
+                        @click="activeFaq = (activeFaq === 1 ? null : 1)" 
+                        class="w-full flex justify-between items-center text-left py-3 font-bold text-darkCharcoal text-sm md:text-base hover:text-coralRed transition duration-200">
+                        <span>Bagaimana proses pemesanan di impresi.store?</span>
+                        <i class="fa-solid text-xs transition duration-300" :class="activeFaq === 1 ? 'fa-chevron-up text-coralRed' : 'fa-chevron-down text-gray-400'"></i>
+                    </button>
+                    <div x-show="activeFaq === 1" x-collapse x-cloak class="mt-2 text-xs md:text-sm text-gray-500 leading-relaxed">
+                        Prosesnya sangat mudah. Anda cukup memilih paket yang diinginkan lalu mengisi form pemesanan. Tim kami akan menghubungi Anda melalui WhatsApp untuk konsultasi awal, penentuan konsep desain, dan pengumpulan materi berupa teks/foto sebelum pengerjaan dimulai.
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="border-b border-gray-100 pb-4">
+                    <button 
+                        @click="activeFaq = (activeFaq === 2 ? null : 2)" 
+                        class="w-full flex justify-between items-center text-left py-3 font-bold text-darkCharcoal text-sm md:text-base hover:text-coralRed transition duration-200">
+                        <span>Berapa kali revisi yang saya dapatkan?</span>
+                        <i class="fa-solid text-xs transition duration-300" :class="activeFaq === 2 ? 'fa-chevron-up text-coralRed' : 'fa-chevron-down text-gray-400'"></i>
+                    </button>
+                    <div x-show="activeFaq === 2" x-collapse x-cloak class="mt-2 text-xs md:text-sm text-gray-500 leading-relaxed">
+                        Masing-masing paket sudah dilengkapi kuota revisi minor gratis sebanyak 3 hingga 5 kali (tergantung tingkat kerumitan proyek) untuk memastikan hasil visual halaman web Anda benar-benar presisi dan sesuai ekspektasi.
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="border-b border-gray-100 pb-4">
+                    <button 
+                        @click="activeFaq = (activeFaq === 3 ? null : 3)" 
+                        class="w-full flex justify-between items-center text-left py-3 font-bold text-darkCharcoal text-sm md:text-base hover:text-coralRed transition duration-200">
+                        <span>Berapa lama waktu pengerjaan project?</span>
+                        <i class="fa-solid text-xs transition duration-300" :class="activeFaq === 3 ? 'fa-chevron-up text-coralRed' : 'fa-chevron-down text-gray-400'"></i>
+                    </button>
+                    <div x-show="activeFaq === 3" x-collapse x-cloak class="mt-2 text-xs md:text-sm text-gray-500 leading-relaxed">
+                        Untuk Landing Page standar berkisar antara 3-5 hari kerja. Sementara Company Profile, Web-Catalog, dan Toko Online membutuhkan waktu pengerjaan sekitar 7 hingga 14 hari kerja setelah semua materi konten lengkap kami terima.
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="border-b border-gray-100 pb-4">
+                    <button 
+                        @click="activeFaq = (activeFaq === 4 ? null : 4)" 
+                        class="w-full flex justify-between items-center text-left py-3 font-bold text-darkCharcoal text-sm md:text-base hover:text-coralRed transition duration-200">
+                        <span>Bagaimana sistem pembayarannya?</span>
+                        <i class="fa-solid text-xs transition duration-300" :class="activeFaq === 4 ? 'fa-chevron-up text-coralRed' : 'fa-chevron-down text-gray-400'"></i>
+                    </button>
+                    <div x-show="activeFaq === 4" x-collapse x-cloak class="mt-2 text-xs md:text-sm text-gray-500 leading-relaxed">
+                        Pembayaran dilakukan dengan metode DP (Down Payment) sebesar 50% di awal sebagai tanda kesepakatan dimulainya proyek pengerjaan website. Sisa pelunasan 50% dibayarkan setelah seluruh website rampung dan siap dideploy ke domain Anda.
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="border-b border-gray-100 pb-4">
+                    <button 
+                        @click="activeFaq = (activeFaq === 5 ? null : 5)" 
+                        class="w-full flex justify-between items-center text-left py-3 font-bold text-darkCharcoal text-sm md:text-base hover:text-coralRed transition duration-200">
+                        <span>Apakah ada maintenance setelah website jadi?</span>
+                        <i class="fa-solid text-xs transition duration-300" :class="activeFaq === 5 ? 'fa-chevron-up text-coralRed' : 'fa-chevron-down text-gray-400'"></i>
+                    </button>
+                    <div x-show="activeFaq === 5" x-collapse x-cloak class="mt-2 text-xs md:text-sm text-gray-500 leading-relaxed">
+                        Ya, tentu! Kami memberikan garansi bebas error/bug selama 1 bulan penuh pasca go-live secara cuma-cuma. Kami juga menawarkan opsi paket perpanjangan maintenance rutin tahunan untuk urusan pembaruan konten, backup database, dan proteksi keamanan web.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTERACTIVE MAPS & OFFICE LOCATION (Requested) -->
+    <section class="bg-lightGray py-16 border-t border-b border-gray-200">
+        <div class="container mx-auto px-6">
+            <div class="grid lg:grid-cols-3 gap-8 items-center">
+                <div class="lg:col-span-1 space-y-4">
+                    <span class="inline-block bg-red-100 text-coralRed px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Lokasi Kantor</span>
+                    <h2 class="text-3xl font-extrabold text-darkCharcoal">Kunjungi Studio Kreatif Kami</h2>
+                    <p class="text-gray-600 text-sm leading-relaxed">
+                        Kami siap menyambut Anda untuk berdiskusi tatap muka mengenai konsep branding terbaik, wireframe web, hingga strategi optimalisasi penjualan produk digital Anda.
+                    </p>
+                    <div class="space-y-3 pt-2 text-sm text-gray-700">
+                        <div class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot text-coralRed mt-1"></i>
+                            <span>Jl. Jenderal Sudirman No. 128, Karang Anyar, Kec. Astanaanyar, Kota Bandung, Jawa Barat 40241</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-phone text-coralRed"></i>
+                            <span>(022) 5432-1098</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-envelope text-coralRed"></i>
+                            <span>halo@impresi.store</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Google Maps Embed Card -->
+                <div class="lg:col-span-2 w-full h-[350px] bg-white rounded-3xl p-3 shadow-md relative overflow-hidden">
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15843.149257211116!2d107.59367448834458!3d-6.915993881474266!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e68e63a123e20e1%3A0xe54b4231b5768cb1!2sBandung!5e0!3m2!1sid!2sid!4v1710500000000!5m2!1sid!2sid" 
+                        class="w-full h-full rounded-2xl border-0" 
+                        allowfullscreen="" 
+                        loading="lazy" 
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CALL TO ACTION (Added from image_86364f.png) -->
+    <section class="bg-darkCharcoal py-20 text-white text-center relative overflow-hidden">
+        <div class="absolute inset-0 bg-radial-gradient from-coralRed/20 via-transparent to-transparent opacity-50"></div>
+        <div class="container mx-auto px-6 max-w-3xl relative z-10 space-y-6">
+            <h2 class="text-3xl md:text-5xl font-black leading-tight">
+                Siap Wujudkan Website <br>
+                <span class="text-coralRed">Impian Anda?</span>
+            </h2>
+            <p class="text-gray-300 text-sm md:text-base max-w-xl mx-auto">
+                Konsultasi gratis via WhatsApp. Kami bantu rancang dari 0 sampai website Anda live secara profesional.
+            </p>
+            <div class="pt-4">
+                <a href="https://wa.me/628123456789" target="_blank" class="inline-flex items-center gap-2 bg-coralRed hover:bg-opacity-90 text-white px-8 py-4 rounded-xl font-extrabold text-sm tracking-wider uppercase transition shadow-lg">
+                    <i class="fa-solid fa-comments text-lg"></i> Chat WhatsApp Sekarang <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER (Added from image_86364f.png) -->
+    <footer class="bg-black text-gray-400 py-16 border-t border-gray-900">
+        <div class="container mx-auto px-6">
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
+                <!-- Col 1: Brand Info -->
+                <div class="space-y-4">
+                    <p class="text-white font-extrabold text-2xl flex items-center space-x-2">
+                        <span class="w-3.5 h-3.5 bg-coralRed rounded-full shadow"></span>
+                        <span x-text="siteData.brandName"></span>
+                    </p>
+                    <p class="text-xs text-gray-500 leading-relaxed">
+                        Agency digital yang membangun Landing Page, Website Company Profile, Web-Catalog, Web-Store, dan Web Apps SaaS profesional untuk pertumbuhan skala bisnis Anda.
+                    </p>
+                    <div class="flex gap-3 pt-2">
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center hover:bg-coralRed hover:text-white transition text-xs"><i class="fa-brands fa-facebook"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center hover:bg-coralRed hover:text-white transition text-xs"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center hover:bg-coralRed hover:text-white transition text-xs"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="#" class="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center hover:bg-coralRed hover:text-white transition text-xs"><i class="fa-brands fa-x-twitter"></i></a>
+                    </div>
+                </div>
+
+                <!-- Col 2: Menu Utama -->
+                <div>
+                    <h4 class="text-white font-extrabold text-xs tracking-widest uppercase mb-4">MENU</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#solusi-layanan" class="hover:text-coralRed transition">Layanan</a></li>
+                        <li><a href="#paket-pilihan" class="hover:text-coralRed transition">Harga</a></li>
+                        <li><a href="#karya-portofolio" class="hover:text-coralRed transition">Portofolio</a></li>
+                        <li><a href="#alur-kerja" class="hover:text-coralRed transition">Tentang Kami</a></li>
+                        <li><a href="#faq" class="hover:text-coralRed transition">FAQ &amp; Hubungi</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 3: Layanan Kami -->
+                <div>
+                    <h4 class="text-white font-extrabold text-xs tracking-widest uppercase mb-4">LAYANAN DIGITAL</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#solusi-layanan" class="hover:text-coralRed transition">Landing Page Khusus</a></li>
+                        <li><a href="#solusi-layanan" class="hover:text-coralRed transition">Company Profile Formal</a></li>
+                        <li><a href="#solusi-layanan" class="hover:text-coralRed transition">Web-Catalog Interaktif</a></li>
+                        <li><a href="#solusi-layanan" class="hover:text-coralRed transition">Web-Store / E-Commerce</a></li>
+                        <li><a href="#solusi-layanan" class="hover:text-coralRed transition">Custom Web-Application</a></li>
+                    </ul>
+                </div>
+
+                <!-- Col 4: Kontak Info -->
+                <div class="space-y-3 text-xs">
+                    <h4 class="text-white font-extrabold text-xs tracking-widest uppercase mb-4">KONTAK KANTOR</h4>
+                    <p class="leading-relaxed text-gray-500">Jl. Jenderal Sudirman No. 128, Astanaanyar, Bandung, Jawa Barat</p>
+                    <p class="text-gray-300 font-bold"><i class="fa-solid fa-phone mr-1.5 text-coralRed"></i> (022) 5432-1098</p>
+                    <p class="text-gray-300 font-bold"><i class="fa-solid fa-envelope mr-1.5 text-coralRed"></i> halo@impresi.store</p>
+                </div>
+            </div>
+
+            <div class="h-px bg-gray-900 my-8"></div>
+            <p class="text-center text-[11px] text-gray-650">&copy; 2026 impresi.store. All rights reserved. Solusi rebranding premium terbaik.</p>
+        </div>
+    </footer>
+
+    <!-- FLOATING LIVE EDITOR CONTROL PANEL (SIDEBAR) -->
+    <div 
+        x-show="showSidebar" 
+        class="fixed inset-y-0 right-0 w-80 bg-white shadow-2xl z-50 p-6 overflow-y-auto border-l border-gray-100 flex flex-col justify-between transition-all"
+        x-transition:enter="transition ease-out duration-300"
+        x-transition:enter-start="transform translate-x-full"
+        x-transition:enter-end="transform translate-x-0"
+        x-transition:leave="transition ease-in duration-200"
+        x-transition:leave-start="transform translate-x-0"
+        x-transition:leave-end="transform translate-x-full"
+        x-cloak>
+        
+        <div>
+            <!-- Header Panel -->
+            <div class="flex justify-between items-center pb-4 border-b border-gray-100 mb-6">
+                <h3 class="text-lg font-bold text-darkCharcoal flex items-center gap-2">
+                    <i class="fa-solid fa-palette text-coralRed"></i> Panel Kontrol Editor
+                </h3>
+                <button @click="showSidebar = false" class="text-gray-400 hover:text-darkCharcoal text-lg">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Editor Settings -->
+            <div class="space-y-6">
+                <!-- Toggle Mode -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Live Editor Mode</label>
+                    <div class="flex items-center gap-3">
+                        <button 
+                            @click="liveEditorEnabled = true" 
+                            class="flex-1 py-2 text-xs font-bold rounded-lg transition"
+                            :class="liveEditorEnabled ? 'bg-coralRed text-white shadow' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'">
+                            On (Edit)
+                        </button>
+                        <button 
+                            @click="liveEditorEnabled = false" 
+                            class="flex-1 py-2 text-xs font-bold rounded-lg transition"
+                            :class="!liveEditorEnabled ? 'bg-darkCharcoal text-white shadow' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'">
+                            Off (Preview)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Color Palette Reference Display -->
+                <div class="bg-lightGray p-4 rounded-xl space-y-2">
+                    <span class="text-xs font-bold text-gray-500 uppercase block">Palet Rebrand Aktif</span>
+                    <div class="space-y-1.5">
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-lightGray border border-gray-300"></span>
+                            <span class="text-[11px] font-mono text-gray-700">Light Gray (#F5F5F5)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-[#2C3E50]"></span>
+                            <span class="text-[11px] font-mono text-gray-700">Dark Charcoal (#2C3E50)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-4 h-4 rounded bg-[#E74C3C]"></span>
+                            <span class="text-[11px] font-mono text-gray-700">Coral/Red (#E74C3C)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Export JSON State -->
+                <div>
+                    <span class="block text-sm font-semibold text-gray-700 mb-2">Ekspor Konfigurasi JSON</span>
+                    <textarea 
+                        readonly 
+                        class="w-full h-32 p-3 bg-gray-50 border border-gray-200 rounded-lg text-xs font-mono text-gray-600 focus:outline-none focus:ring-1 focus:ring-coralRed"
+                        x-text="JSON.stringify(siteData, null, 2)"></textarea>
+                    <button 
+                        @click="document.execCommand('copy')"
+                        class="w-full mt-2 py-2 bg-darkCharcoal hover:bg-opacity-95 text-white text-xs font-bold rounded-lg flex items-center justify-center gap-2 transition"
+                        title="Copy text to clipboard">
+                        <i class="fa-solid fa-copy"></i> Salin Data JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danger Zone (Reset) -->
+        <div class="pt-6 border-t border-gray-100">
+            <button 
+                @click="resetToDefault(); showSidebar = false;" 
+                class="w-full py-2.5 bg-gray-100 hover:bg-red-50 hover:text-coralRed text-gray-600 text-xs font-bold rounded-lg flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-rotate-left"></i> Reset ke Pengaturan Awal
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL LIVE EDITOR UNTUK GAMBAR -->
+    <div x-show="showImageModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50" x-cloak>
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
+            <button @click="showImageModal = false" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 class="text-lg font-bold text-darkCharcoal mb-2 flex items-center gap-2">
+                <i class="fa-solid fa-image text-coralRed"></i> Ganti URL Gambar Mockup
+            </h3>
+            <p class="text-xs text-gray-500 mb-4">Masukkan alamat link URL gambar baru dari internet (bisa gunakan unsplash, imgur, atau host gambar lainnya).</p>
+            
+            <div class="mb-4">
+                <label class="block text-xs font-bold text-gray-700 mb-1">URL Gambar Baru</label>
+                <input 
+                    type="text" 
+                    x-model="newImageUrl" 
+                    class="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-coralRed focus:outline-none text-sm font-mono text-gray-600">
+            </div>
+            
+            <div class="flex justify-end space-x-3">
+                <button @click="showImageModal = false" class="px-4 py-2 text-gray-500 hover:text-gray-700 text-sm font-semibold">Batal</button>
+                <button @click="saveImage()" class="px-5 py-2 bg-coralRed text-white rounded-xl text-sm font-bold shadow-md hover:bg-opacity-90 transition">
+                    Terapkan Gambar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FORM ORDER -->
+    <div x-show="showOrderModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-[100]" x-cloak>
+        <div class="bg-white rounded-3xl w-full max-w-5xl shadow-2xl relative overflow-hidden flex flex-col md:flex-row h-[90vh]">
+            
+            <!-- Left Side: Form Content -->
+            <div class="flex-1 overflow-y-auto p-8 bg-gray-50/50">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-2xl font-black text-darkCharcoal">Konfigurasi Pesanan</h2>
+                    <button @click="showOrderModal = false" class="text-gray-400 hover:text-darkCharcoal text-2xl">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- 01 Pilih Paket -->
+                <div class="mb-8">
+                    <h3 class="text-sm font-black text-darkCharcoal uppercase tracking-widest flex items-center gap-2 mb-4">
+                        <span class="w-6 h-6 bg-darkCharcoal text-white rounded-full flex items-center justify-center text-[10px]">01</span> Pilih Paket Dasar
+                    </h3>
+                    <div class="p-4 bg-white border border-gray-200 rounded-2xl">
+                        <p class="font-bold text-darkCharcoal" x-text="selectedPackage"></p>
+                        <p class="text-xs text-gray-500" x-text="formatRupiah(basePrices[selectedProductType] || 0)"></p>
+                    </div>
+                </div>
+
+                <!-- 02 Pilih Add-ons -->
+                <div class="mb-8">
+                    <h3 class="text-sm font-black text-darkCharcoal uppercase tracking-widest flex items-center gap-2 mb-4">
+                        <span class="w-6 h-6 bg-darkCharcoal text-white rounded-full flex items-center justify-center text-[10px]">02</span> Pilih Add-ons
+                    </h3>
+                    <div class="space-y-2">
+                        <template x-for="addon in addOnsList" :key="addon.id">
+                            <label class="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-xl cursor-pointer hover:border-coralRed transition">
+                                <div class="flex items-center gap-3">
+                                    <input type="checkbox" @change="toggleAddOn(addon)" class="w-4 h-4 text-coralRed focus:ring-coralRed">
+                                    <span class="text-sm font-bold text-darkCharcoal" x-text="addon.label"></span>
+                                </div>
+                                <span class="text-xs text-gray-500 font-mono" x-text="formatRupiah(addon.price)"></span>
+                            </label>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- 03 Detail & Brief -->
+                <div>
+                    <h3 class="text-sm font-black text-darkCharcoal uppercase tracking-widest flex items-center gap-2 mb-4">
+                        <span class="w-6 h-6 bg-darkCharcoal text-white rounded-full flex items-center justify-center text-[10px]">03</span> Detail & Brief Proyek
+                    </h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <input type="text" x-model="formData.name" placeholder="Nama Lengkap *" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed">
+                        <input type="text" x-model="formData.businessName" placeholder="Nama Brand *" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed">
+                        <input type="text" x-model="formData.slogan" placeholder="Tagline / Slogan" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed col-span-2">
+                        <textarea x-model="formData.profileDesc" placeholder="Deskripsi Profil Bisnis *" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed col-span-2"></textarea>
+                        <input type="text" x-model="formData.whatsapp" placeholder="No. WhatsApp *" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed">
+                        <input type="text" x-model="formData.toneColor" placeholder="Tone Warna (Contoh: Biru, Putih)" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed">
+                        <input type="url" x-model="formData.driveLink" placeholder="Link Google Drive Aset" class="p-3 bg-white border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-coralRed col-span-2">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side: Summary Sticky -->
+            <div class="w-full md:w-80 bg-darkCharcoal p-8 flex flex-col justify-between text-white">
+                <div>
+                    <h3 class="font-bold text-lg mb-6">Ringkasan Pesanan</h3>
+                    <div class="space-y-4 border-b border-gray-700 pb-6 mb-6">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-400" x-text="selectedPackage"></span>
+                            <span x-text="formatRupiah(basePrices[selectedProductType] || 0)"></span>
+                        </div>
+                        <template x-for="addon in selectedAddOns" :key="addon.id">
+                            <div class="flex justify-between text-sm">
+                                <span class="text-gray-400" x-text="addon.label"></span>
+                                <span x-text="formatRupiah(addon.price)"></span>
+                            </div>
+                        </template>
+                    </div>
+                    <div class="flex justify-between items-center text-lg font-black">
+                        <span>TOTAL</span>
+                        <span class="text-coralRed" x-text="formatRupiah(totalCalculation)"></span>
+                    </div>
+                </div>
+                
+                <button @click="submitOrder()" class="w-full py-4 bg-coralRed hover:bg-opacity-90 rounded-xl font-black text-sm uppercase tracking-wider transition">
+                    <i class="fa-solid fa-paper-plane mr-2"></i> Pesan Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SUCCESS NOTIFICATION (MESSAGE BOX ALTERNATIVE) -->
+    <div x-show="showSuccessModal" class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-50" x-cloak>
+        <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl text-center relative">
+            <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 text-2xl shadow-inner">
+                <i class="fa-solid fa-check-double"></i>
+            </div>
+            
+            <h3 class="text-2xl font-bold text-darkCharcoal mb-2">Pesanan Masuk!</h3>
+            <p class="text-sm text-gray-500 mb-6 leading-relaxed">
+                Halo, Kak <span class="font-bold text-darkCharcoal" x-text="formData.name"></span>! <br>
+                Rencana pengerjaan <span class="font-bold text-coralRed" x-text="selectedProductType"></span> untuk bisnis <span class="font-bold text-darkCharcoal" x-text="formData.businessName"></span> telah tersimpan & sedang dikirim ke WhatsApp kami. <br><br>
+                Tim ahli pengerjaan web dari <span class="font-bold">impresi.store</span> akan segera menghubungi Anda di nomor <span class="font-semibold text-gray-800" x-text="formData.whatsapp"></span> untuk mendiskusikan penawaran harga & aset gambar terbaik.
+            </p>
+            
+            <button 
+                @click="showSuccessModal = false" 
+                class="w-full py-3 bg-darkCharcoal hover:bg-coralRed text-white font-bold rounded-xl transition duration-300 shadow">
+                Tutup & Kembali ke Landingpage
+            </button>
+        </div>
+    </div>
+
+</body>
+</html>
